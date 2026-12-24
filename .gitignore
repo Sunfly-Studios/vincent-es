@@ -1,0 +1,55 @@
+# CMake build directories
+build/
+build32/
+build64/
+build64_cl/
+build64_cm/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Visual Studio / MSVC
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+*.tlog
+*.log
+x64/
+Win32/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+
+# Compiled binaries and artifacts
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.lib
+*.a
+*.dll
+*.so
+*.dylib
+*.exe
+
+# Legacy CVS metadata
+CVS/
+.cvsignore
+
+# Editor & OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
