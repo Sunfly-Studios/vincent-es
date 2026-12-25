@@ -113,28 +113,22 @@ void Context :: RenderTriangle(Vertex& a, Vertex& b, Vertex& c) {
 	EGL_Fixed z1 = c.m_ClipCoords.x();
 	EGL_Fixed z2 = c.m_ClipCoords.y();
 
-	bool cw;
-	I64 sign;
-	
-	sign = 
-			+ (x0 >> 12) * (static_cast<I64>(y1 >> 12) * (z2 >> 12) - static_cast<I64>(z1 >> 12) * (y2 >> 12))
-			- (y0 >> 12) * (static_cast<I64>(x1 >> 12) * (z2 >> 12) - static_cast<I64>(z1 >> 12) * (x2 >> 12))
-			+ (z0 >> 12) * (static_cast<I64>(x1 >> 12) * (y2 >> 12) - static_cast<I64>(y1 >> 12) * (x2 >> 12));
+	const double dx0 = static_cast<double>(x0);
+	const double dx1 = static_cast<double>(x1);
+	const double dx2 = static_cast<double>(x2);
+	const double dy0 = static_cast<double>(y0);
+	const double dy1 = static_cast<double>(y1);
+	const double dy2 = static_cast<double>(y2);
+	const double dz0 = static_cast<double>(z0);
+	const double dz1 = static_cast<double>(z1);
+	const double dz2 = static_cast<double>(z2);
 
-	if (sign <= -(1 << 6))
-		cw = true;
-	else if (sign >= (1 << 6))
-		cw = false;
-	else {
-		// This code assumes that truncation is handled properly, e.g. the sign is always correct,
-		// and the lower 63 bits are the properly truncated result of the overall product.
-		sign = 
-				+ x0 * (static_cast<I64>(y1) * z2 - static_cast<I64>(z1) * y2)
-				- y0 * (static_cast<I64>(x1) * z2 - static_cast<I64>(z1) * x2)
-				+ z0 * (static_cast<I64>(x1) * y2 - static_cast<I64>(y1) * x2);
+	const double sign =
+		+ dx0 * (dy1 * dz2 - dz1 * dy2)
+		- dy0 * (dx1 * dz2 - dz1 * dx2)
+		+ dz0 * (dx1 * dy2 - dy1 * dx2);
 
-		cw = sign < 0;
-	}
+	const bool cw = sign < 0.0;
 
 	bool backFace = cw ^ m_ReverseFaceOrientation;
 
