@@ -189,12 +189,17 @@ PixelMask Rasterizer :: RasterBlockDepthStencil(const Variables * vars,
 
 			bool written = false;
 
-            // test and write depth and stencil
-			if (!m_State->IsEnabledScissorTest() ||
-				m_State->m_ScissorTest.X <= vars->x + ix &&
-				m_State->m_ScissorTest.X + m_State->m_ScissorTest.Width > vars->x + ix &&
-				m_State->m_ScissorTest.Y <= vars->y + iy &&
-				m_State->m_ScissorTest.Y + m_State->m_ScissorTest.Height > vars->y + iy) {
+			const I32 px = vars->x + ix;
+			const I32 py = vars->y + iy;
+
+			// test and write depth and stencil
+			if (px >= 0 && px < surfaceInfo.Width &&
+				py >= 0 && py < surfaceInfo.Height &&
+				(!m_State->IsEnabledScissorTest() ||
+				(m_State->m_ScissorTest.X <= px &&
+				m_State->m_ScissorTest.X + static_cast<I32>(m_State->m_ScissorTest.Width) > px &&
+				m_State->m_ScissorTest.Y <= py &&
+				m_State->m_ScissorTest.Y + static_cast<I32>(m_State->m_ScissorTest.Height) > py))) {
 				written = FragmentDepthStencil(&m_RasterInfo, &surfaceInfo, ix, depth0 >> 4);
 			}
 
@@ -235,15 +240,19 @@ PixelMask Rasterizer :: RasterBlockEdgeDepthStencil(const Variables * vars,
 
         for(I32 ix = 0; ix < EGL_RASTER_BLOCK_SIZE; ix++) {
             if (CX1 > 0 && CX2 > 0 && CX3 > 0) {
-				// test and write depth and stencil
 				bool written = false;
-
+				
+				const I32 px = vars->x + ix;
+				const I32 py = vars->y + iy;
+				
 				// test and write depth and stencil
-				if (!m_State->IsEnabledScissorTest() ||
-					m_State->m_ScissorTest.X <= vars->x + ix &&
-					m_State->m_ScissorTest.X + m_State->m_ScissorTest.Width > vars->x + ix &&
-					m_State->m_ScissorTest.Y <= vars->y + iy &&
-					m_State->m_ScissorTest.Y + m_State->m_ScissorTest.Height > vars->y + iy) {
+				if (px >= 0 && px < surfaceInfo.Width &&
+					py >= 0 && py < surfaceInfo.Height &&
+					(!m_State->IsEnabledScissorTest() ||
+					(m_State->m_ScissorTest.X <= px &&
+					m_State->m_ScissorTest.X + static_cast<I32>(m_State->m_ScissorTest.Width) > px &&
+					m_State->m_ScissorTest.Y <= py &&
+					m_State->m_ScissorTest.Y + static_cast<I32>(m_State->m_ScissorTest.Height) > py))) {
 					written = FragmentDepthStencil(&m_RasterInfo, &surfaceInfo, ix, depth1 >> 4);
 				}
 
