@@ -1349,8 +1349,8 @@ void Context :: TexImage2D(GLenum target, GLint level, GLint internalformat,
 		return;
 	}
 
-	if (level < 0 || level >= MultiTexture::MAX_LEVELS) {
-		RecordError(GL_INVALID_ENUM);
+	if (level < 0 || level > MultiTexture::MAX_LEVELS) {
+		RecordError(GL_INVALID_VALUE);
 		return;
 	}
 
@@ -1405,8 +1405,8 @@ void Context :: TexSubImage2D(GLenum target, GLint level,
 		return;
 	}
 
-	if (level < 0 || level >= MultiTexture::MAX_LEVELS) {
-		RecordError(GL_INVALID_ENUM);
+	if (level < 0 || level > MultiTexture::MAX_LEVELS) {
+		RecordError(GL_INVALID_VALUE);
 		return;
 	}
 
@@ -1460,7 +1460,7 @@ void Context :: CopyTexImage2D(GLenum target, GLint level, GLenum internalformat
 
 	Surface * readSurface = GetReadSurface();
 
-	if (level < 0 || level >= MultiTexture::MAX_LEVELS) {
+	if (level < 0 || level > MultiTexture::MAX_LEVELS) {
 		RecordError(GL_INVALID_VALUE);
 		return;
 	}
@@ -1509,7 +1509,7 @@ void Context :: CopyTexSubImage2D(GLenum target, GLint level,
 
 	Surface * readSurface = GetReadSurface();
 
-	if (level < 0 || level >= MultiTexture::MAX_LEVELS) {
+	if (level < 0 || level > MultiTexture::MAX_LEVELS) {
 		RecordError(GL_INVALID_VALUE);
 		return;
 	}
