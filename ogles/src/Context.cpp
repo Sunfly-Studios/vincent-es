@@ -715,8 +715,13 @@ void Context :: GetIntegerv(GLenum pname, GLint *params) {
 		break;
 
 	case GL_MAX_VIEWPORT_DIMS:
-		params[0] = m_Config.m_Width;
-		params[1] = m_Config.m_Height;
+		// RasterTriangle evaluates area and half-edge equations in 24.8 fixed-point
+		// using signed 32-bit I32, where max magnitude is 256 * W * H.
+		// Avoiding I32 overflow (2^31 - 1) requires W * H < 2^23 (~2896^2).
+		// 2048 is the largest power-of-two dimension with headroom for block-corner
+		// offsets and fill-convention bias (256 * 2048 * 2048 = 2^30).
+		params[0] = 2048;
+		params[1] = 2048;
 		break;
 
 	case GL_MAX_PALETTE_MATRICES_OES:
