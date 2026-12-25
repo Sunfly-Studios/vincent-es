@@ -673,9 +673,6 @@ void Context :: SelectArrayElement(int index, Vertex * rasterPos) {
 		}
 	}
 
-	if (rasterPos->m_ClipCoords.w() < 0) 
-		rasterPos->m_ClipCoords = -rasterPos->m_ClipCoords;
-
 	CalcCC(rasterPos);
 
 	rasterPos->m_Lit = Unlit;
