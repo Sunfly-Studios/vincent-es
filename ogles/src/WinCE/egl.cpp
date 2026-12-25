@@ -172,7 +172,6 @@ static const struct {
 
 
 GLAPI void (APIENTRY * eglGetProcAddress(const char *procname))(void) {
-
 	eglRecordError(EGL_SUCCESS);
 
 	if (!procname) {
@@ -180,10 +179,18 @@ GLAPI void (APIENTRY * eglGetProcAddress(const char *procname))(void) {
 	}
 
 	size_t functions = sizeof(FunctionTable) / sizeof(FunctionTable[0]);
-
 	for (size_t index = 0; index < functions; ++index) {
-		if (!strcmp(FunctionTable[index].name, procname))
-			return (void (APIENTRY *)(void)) FunctionTable[index].ptr;
+		if (!strcmp(FunctionTable[index].name, procname)) {
+			return (void (APIENTRY *)(void))FunctionTable[index].ptr;
+		}
+	}
+
+	HMODULE self_module = NULL;
+	if (GetModuleHandleExA(
+			GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+			reinterpret_cast<LPCSTR>(&eglGetProcAddress),
+			&self_module)) {
+		return reinterpret_cast<void (APIENTRY *)(void)>(GetProcAddress(self_module, procname));
 	}
 
 	return 0;
