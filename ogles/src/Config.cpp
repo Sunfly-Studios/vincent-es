@@ -641,9 +641,13 @@ bool Config :: Matches(const EGLint * attribList) const {
 		EGLint attribute = *attribList++;
 		EGLint value = *attribList++;
 
+		if (value == EGL_DONT_CARE) {
+			continue;
+		}
+
 		switch (attribute) {
 		case EGL_BUFFER_SIZE:
-			if (m_BufferSize > value) {
+			if (m_BufferSize < value) {
 				return false;
 			}
 
@@ -678,14 +682,14 @@ bool Config :: Matches(const EGLint * attribList) const {
 			break;
 
 		case EGL_DEPTH_SIZE:
-			if (m_DepthSize > value) {
+			if (m_DepthSize < value) {
 				return false;
 			}
 
 			break;
 
 		case EGL_STENCIL_SIZE:
-			if (m_StencilSize > value) {
+			if (m_StencilSize < value) {
 				return false;
 			}
 
@@ -727,14 +731,14 @@ bool Config :: Matches(const EGLint * attribList) const {
 			break;
 
 		case EGL_SAMPLES:
-			if (m_Samples > value) {
+			if (m_Samples < value) {
 				return false;
 			}
 
 			break;
 
 		case EGL_SAMPLE_BUFFERS:
-			if (m_SampleBuffers > value) {
+			if (m_SampleBuffers < value) {
 				return false;
 			}
 
