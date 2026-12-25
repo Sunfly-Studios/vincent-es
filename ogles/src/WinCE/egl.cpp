@@ -345,7 +345,10 @@ GLAPI EGLBoolean APIENTRY eglWaitNative (EGLint engine) {
 
 GLAPI EGLBoolean APIENTRY eglSwapBuffers (EGLDisplay dpy, EGLSurface draw) {
 
-	Context::GetCurrentContext()->Flush();
+	Context * currentContext = Context::GetCurrentContext();
+	if (currentContext) {
+		currentContext->Flush();
+	}
 
 	HDC nativeDisplay = GetNativeDisplay(dpy);
 	HDC memoryDC = draw->GetMemoryDC();
@@ -371,14 +374,18 @@ GLAPI EGLBoolean APIENTRY eglSwapBuffers (EGLDisplay dpy, EGLSurface draw) {
 GLAPI EGLBoolean APIENTRY eglCopyBuffers (EGLDisplay dpy, EGLSurface surface, NativePixmapType target) {
 
 	if (!target) {
-		return EGL_BAD_NATIVE_PIXMAP;
+		eglRecordError(EGL_BAD_NATIVE_PIXMAP);
+		return EGL_FALSE;
 	}
 
-	Context::GetCurrentContext()->Flush();
+	Context * currentContext = Context::GetCurrentContext();
+	if (currentContext) {
+		currentContext->Flush();
+	}
 
 	HDC nativeDisplay = GetNativeDisplay(dpy);
 	HDC memoryDC = surface->GetMemoryDC();
-	HDC targetDC = CreateCompatibleDC(nativeDisplay);;
+	HDC targetDC = CreateCompatibleDC(nativeDisplay);
 
 	if (memoryDC == INVALID_HANDLE_VALUE) {
 		memoryDC = CreateCompatibleDC(nativeDisplay);
@@ -392,14 +399,16 @@ GLAPI EGLBoolean APIENTRY eglCopyBuffers (EGLDisplay dpy, EGLSurface surface, Na
 	SelectObject(memoryDC, old_memmap);
 	SelectObject(targetDC, old_targetmap);
 
-	if (! result)
-		return EGL_BAD_MATCH;
-
 	if (memoryDC != surface->GetMemoryDC()) {
 		DeleteDC(memoryDC);
 	}
 
 	DeleteDC(targetDC);
+
+	if (!result) {
+		eglRecordError(EGL_BAD_MATCH);
+		return EGL_FALSE;
+	}
 
 	eglRecordError(EGL_SUCCESS);
 	return EGL_TRUE;
