@@ -221,7 +221,9 @@ namespace EGL {
 		}
 
 		inline void FetchValues(int row, GLfixed * buffer) {
-			(this->*fetchFunction)(row, buffer);
+			if (fetchFunction) {
+				(this->*fetchFunction)(row, buffer);
+			}
 		}
 
 		size_t				size;
@@ -303,8 +305,6 @@ namespace EGL {
 
 		void Increase(size_t minSize = 0) {
 
-			assert(m_FreeListHead == NIL);
-
 			size_t newAllocatedObjects = m_AllocatedObjects * FACTOR;
 
 			if (newAllocatedObjects < minSize)
@@ -321,11 +321,15 @@ namespace EGL {
 				newObjects[index].SetIndex(index + 1);
 			}
 
-			newObjects[newAllocatedObjects - 1].SetNil();
+			if (m_FreeListHead == NIL) {
+				newObjects[newAllocatedObjects - 1].SetNil();
+			} else {
+				newObjects[newAllocatedObjects - 1].SetIndex(m_FreeListHead);
+			}
 
 			delete [] m_Objects;
 			m_Objects = newObjects;
-			m_FreeObjects = newAllocatedObjects - m_AllocatedObjects;
+			m_FreeObjects += newAllocatedObjects - m_AllocatedObjects;
 			m_FreeListHead = m_AllocatedObjects;
 			m_AllocatedObjects = newAllocatedObjects;
 		}
@@ -347,11 +351,15 @@ namespace EGL {
 
 		void Deallocate(size_t index) {
 
-			if (m_Objects[index].IsPointer()) {
+			if (index < m_AllocatedObjects && m_Objects[index].IsPointer()) {
 				if (m_Objects[index].GetPointer())
 					delete m_Objects[index].GetPointer();
 
-				m_Objects[index].SetIndex(m_FreeListHead);
+				if (m_FreeListHead == NIL) {
+					m_Objects[index].SetNil();
+				} else {
+					m_Objects[index].SetIndex(m_FreeListHead);
+				}
 				m_FreeListHead = index;
 				m_FreeObjects++;
 			}
@@ -366,17 +374,20 @@ namespace EGL {
 				// allocate the requested object
 				if (m_FreeListHead == index) {
 					m_FreeListHead = m_Objects[index].IsNil() ? NIL : m_Objects[index].GetIndex();
-				} else {
-					assert(m_FreeListHead != NIL);
+					m_FreeObjects--;
+				} else if (m_FreeListHead != NIL) {
 					size_t idx = m_FreeListHead;
 
 					while (!m_Objects[idx].IsNil() && m_Objects[idx].GetIndex() != index)
 						idx = m_Objects[idx].GetIndex();
 
-					if (m_Objects[index].IsNil())
-						m_Objects[idx].SetNil();
-					else
-						m_Objects[idx].SetIndex(m_Objects[index].GetIndex());
+					if (!m_Objects[idx].IsNil() && m_Objects[idx].GetIndex() == index) {
+						if (m_Objects[index].IsNil())
+							m_Objects[idx].SetNil();
+						else
+							m_Objects[idx].SetIndex(m_Objects[index].GetIndex());
+						m_FreeObjects--;
+					}
 				}
 				
 				m_Objects[index].SetPointer(0);
