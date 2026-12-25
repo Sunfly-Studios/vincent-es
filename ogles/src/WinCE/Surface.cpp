@@ -120,13 +120,16 @@ Surface :: Surface(const Config & config, HDC hdc)
 
 	m_Pitch = width;
 
+	const U32 alignedWidth = (width + EGL_RASTER_BLOCK_SIZE - 1) & ~(EGL_RASTER_BLOCK_SIZE - 1);
+	const U32 alignedHeight = (height + EGL_RASTER_BLOCK_SIZE - 1) & ~(EGL_RASTER_BLOCK_SIZE - 1);
+
 	switch (m_Config.GetDepthStencilFormat()) {
 	case DepthStencilFormatDepth16:
-		m_DepthStencilBuffer = new U8[width * height * sizeof(U16)];
+		m_DepthStencilBuffer = new U8[alignedWidth * alignedHeight * sizeof(U16)];
 		break;
 
 	case DepthStencilFormatDepth16Stencil16:
-		m_DepthStencilBuffer = new U8[width * height * sizeof(U32)];
+		m_DepthStencilBuffer = new U8[alignedWidth * alignedHeight * sizeof(U32)];
 		break;
 
 	default:
