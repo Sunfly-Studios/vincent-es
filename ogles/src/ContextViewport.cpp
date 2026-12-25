@@ -60,8 +60,11 @@ void Context :: Viewport(GLint x, GLint y, GLsizei width, GLsizei height) {
 
 	m_Viewport = Rect(x, y, width, height);
 
-	m_ViewportOrigin = Vec3D(EGL_FixedFromInt(x + (width / 2)), EGL_FixedFromInt(y + (height / 2)), m_ViewportOrigin.z());
-	m_ViewportScale = Vec3D(EGL_FixedFromInt(width / 2), EGL_FixedFromInt(height / 2), m_ViewportScale.z());
+	const EGL_Fixed halfWidth = EGL_FixedFromInt(width) >> 1;
+	const EGL_Fixed halfHeight = EGL_FixedFromInt(height) >> 1;
+
+	m_ViewportOrigin = Vec3D(EGL_FixedFromInt(x) + halfWidth, EGL_FixedFromInt(y) + halfHeight, m_ViewportOrigin.z());
+	m_ViewportScale = Vec3D(halfWidth, halfHeight, m_ViewportScale.z());
 
 	UpdateScissorTest();
 }
