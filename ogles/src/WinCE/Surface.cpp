@@ -110,7 +110,9 @@ Surface :: Surface(const Config & config, HDC hdc)
 :	m_Config(config),
 	m_Rect (0, 0, config.GetConfigAttrib(EGL_WIDTH), config.GetConfigAttrib(EGL_HEIGHT)),
 	m_Bitmap(reinterpret_cast<HBITMAP>(INVALID_HANDLE_VALUE)),
-	m_HDC(reinterpret_cast<HDC>(INVALID_HANDLE_VALUE))
+	m_HDC(reinterpret_cast<HDC>(INVALID_HANDLE_VALUE)),
+	m_CurrentContext(0),
+	m_Disposed(false)
 {
 	//m_ColorBuffer = new U16[m_Width * m_Height];
 	U32 width = GetWidth();
