@@ -330,20 +330,19 @@ void Context :: PrepareArray(VertexArray & array, bool enabled, ArrayState & arr
 				U8 * bufferBase =
 					static_cast<U8 *>(m_Buffers.GetObject(array.boundBuffer)->GetData());
 
-				if (!bufferBase) {
-					return;
+				if (bufferBase) {
+					size_t offset = static_cast<const U8 *>(array.pointer) - static_cast<const U8 *>(0);
+					array.effectivePointer = bufferBase + offset;
 				}
-
-				size_t offset = static_cast<const U8 *>(array.pointer) - static_cast<const U8 *>(0);
-				array.effectivePointer = bufferBase + offset;
 			}
 		} else {
 			array.effectivePointer = array.pointer;
 		}
 	}
 
+	const bool effectiveEnabled = enabled && (array.effectivePointer != 0);
 	array.PrepareFetchValues(isColor);
-	arrayState.Init(array, enabled);
+	arrayState.Init(array, effectiveEnabled);
 	arrayInfo.Init(array);
 }
 
@@ -534,8 +533,10 @@ void Context :: DrawArrays(GLenum mode, GLint first, GLsizei count) {
 	}
 
 	if (Begin(mode)) {
-		while (count-- > 0) {
-			(this->*m_DrawPrimitiveFunction)(first++);
+		if (m_VertexArray.effectivePointer != 0) {
+			while (count-- > 0) {
+				(this->*m_DrawPrimitiveFunction)(first++);
+			}
 		}
 
 		End();
@@ -576,8 +577,10 @@ void Context :: DrawElements(GLenum mode, GLsizei count, GLenum type, const GLvo
 		const GLubyte * ptr = reinterpret_cast<const GLubyte *>(indices);
 
 		if (Begin(mode)) {
-			while (count-- > 0) {
-				(this->*m_DrawPrimitiveFunction)(*ptr++);
+			if (m_VertexArray.effectivePointer != 0) {
+				while (count-- > 0) {
+					(this->*m_DrawPrimitiveFunction)(*ptr++);
+				}
 			}
 
 			End();
@@ -586,8 +589,10 @@ void Context :: DrawElements(GLenum mode, GLsizei count, GLenum type, const GLvo
 		const GLushort * ptr = reinterpret_cast<const GLushort *>(indices);
 
 		if (Begin(mode)) {
-			while (count-- > 0) {
-				(this->*m_DrawPrimitiveFunction)(*ptr++);
+			if (m_VertexArray.effectivePointer != 0) {
+				while (count-- > 0) {
+					(this->*m_DrawPrimitiveFunction)(*ptr++);
+				}
 			}
 
 			End();
