@@ -855,7 +855,7 @@ bool Rasterizer::FragmentDepthStencil(const RasterInfo * rasterInfo,
 			case RasterizerState::CompFuncGreater:	stencilTest = stencilRef > stencil;	break;
 			case RasterizerState::CompFuncNotEqual:	stencilTest = stencilRef != stencil;break;
 			case RasterizerState::CompFuncGEqual:	stencilTest = stencilRef >= stencil;break;
-			case RasterizerState::CompFuncAlways:	                					break;
+			case RasterizerState::CompFuncAlways:	stencilTest = true;					break;
 		}
 
 		if (!(stencilTest || stencilPassAlways)) {
@@ -881,7 +881,7 @@ bool Rasterizer::FragmentDepthStencil(const RasterInfo * rasterInfo,
 				case RasterizerState::CompFuncGreater:	depthTest = depth > zBufferValue;		break;
 				case RasterizerState::CompFuncNotEqual:	depthTest = depth != zBufferValue;		break;
 				case RasterizerState::CompFuncGEqual:	depthTest = depth >= zBufferValue;		break;
-				case RasterizerState::CompFuncAlways:	                                        break;
+				case RasterizerState::CompFuncAlways:	depthTest = true;						break;
 			}
 		} else {
 			depthTest = true;
@@ -904,16 +904,16 @@ bool Rasterizer::FragmentDepthStencil(const RasterInfo * rasterInfo,
 	    assert(depth >= 0 && depth <= 0xffff);
 		bool depthTest;
 
-	    switch (m_State->m_DepthTest.Func) {
-		    default:
-		    case RasterizerState::CompFuncNever:	depthTest = false;						break;
-		    case RasterizerState::CompFuncLess:		depthTest = depth < zBufferValue;		break;
-		    case RasterizerState::CompFuncEqual:	depthTest = depth == zBufferValue;		break;
-		    case RasterizerState::CompFuncLEqual:	depthTest = depth <= zBufferValue;		break;
-		    case RasterizerState::CompFuncGreater:	depthTest = depth > zBufferValue;		break;
-		    case RasterizerState::CompFuncNotEqual:	depthTest = depth != zBufferValue;		break;
-		    case RasterizerState::CompFuncGEqual:	depthTest = depth >= zBufferValue;		break;
-		    case RasterizerState::CompFuncAlways:	                                        break;
+		switch (m_State->m_DepthTest.Func) {
+			default:
+			case RasterizerState::CompFuncNever:	depthTest = false;						break;
+			case RasterizerState::CompFuncLess:		depthTest = depth < zBufferValue;		break;
+			case RasterizerState::CompFuncEqual:	depthTest = depth == zBufferValue;		break;
+			case RasterizerState::CompFuncLEqual:	depthTest = depth <= zBufferValue;		break;
+			case RasterizerState::CompFuncGreater:	depthTest = depth > zBufferValue;		break;
+			case RasterizerState::CompFuncNotEqual:	depthTest = depth != zBufferValue;		break;
+			case RasterizerState::CompFuncGEqual:	depthTest = depth >= zBufferValue;		break;
+			case RasterizerState::CompFuncAlways:	depthTest = true;						break;
 	    }
 
 	    if (!depthTest)
