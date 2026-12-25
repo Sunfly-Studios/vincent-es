@@ -167,7 +167,9 @@ void Context :: BufferData(GLenum target, GLsizeiptr size, const GLvoid *data, G
 	Buffer * buffer = m_Buffers.GetObject(*currentBuffer);
 
 	if (buffer->Allocate(size, bufferUsage)) {
-		memcpy(buffer->GetData(), data, size);
+		if (data != 0 && size > 0) {
+			memcpy(buffer->GetData(), data, size);
+		}
 	} else {
 		RecordError(GL_OUT_OF_MEMORY);
 	}
@@ -188,7 +190,16 @@ void Context :: BufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, c
 
 	Buffer * buffer = m_Buffers.GetObject(*currentBuffer);
 
-	if (size < 0 || offset < 0 || static_cast<size_t>(size + offset) > buffer->GetSize()) {
+	if (size < 0 || offset < 0 || static_cast<size_t>(offset) + static_cast<size_t>(size) > buffer->GetSize()) {
+		RecordError(GL_INVALID_VALUE);
+		return;
+	}
+
+	if (size == 0) {
+		return;
+	}
+
+	if (data == 0) {
 		RecordError(GL_INVALID_VALUE);
 		return;
 	}
@@ -203,6 +214,11 @@ void Context :: GetBufferParameteriv(GLenum target, GLenum pname, GLint *params)
 	size_t * currentBuffer = CurrentBufferForTarget(target);
 
 	if (!currentBuffer) {
+		return;
+	}
+
+	if (*currentBuffer == 0 || !m_Buffers.IsObject(*currentBuffer)) {
+		RecordError(GL_INVALID_OPERATION);
 		return;
 	}
 
