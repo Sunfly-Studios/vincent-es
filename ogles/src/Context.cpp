@@ -193,7 +193,9 @@ void Context :: SetReadSurface(EGL::Surface * surface) {
 	}
 
 	m_ReadSurface = surface;
-	m_ReadSurface->SetCurrentContext(this);
+	if (m_ReadSurface != 0) {
+		m_ReadSurface->SetCurrentContext(this);
+	}
 }
 
 
@@ -202,13 +204,15 @@ void Context :: SetDrawSurface(EGL::Surface * surface) {
 		m_DrawSurface->SetCurrentContext(0);
 	}
 
-	if (surface != 0 && !m_ViewportInitialized) {
-		U16 width = surface->GetWidth();
-		U16 height = surface->GetHeight();
+	if (surface != 0) {
+		if (!m_ViewportInitialized) {
+			U16 width = surface->GetWidth();
+			U16 height = surface->GetHeight();
 
-		Viewport(0, 0, width, height);
-		Scissor(0, 0, width, height);
-		m_ViewportInitialized = true;
+			Viewport(0, 0, width, height);
+			Scissor(0, 0, width, height);
+			m_ViewportInitialized = true;
+		}
 
 		GetRasterizerState()->SetColorFormat(surface->GetColorFormat());
 		GetRasterizerState()->SetDepthStencilFormat(surface->GetDepthStencilFormat());
@@ -218,7 +222,9 @@ void Context :: SetDrawSurface(EGL::Surface * surface) {
 	}
 
 	m_DrawSurface = surface;
-	m_DrawSurface->SetCurrentContext(this);
+	if (m_DrawSurface != 0) {
+		m_DrawSurface->SetCurrentContext(this);
+	}
 	m_Rasterizer->SetSurface(surface);
 
 	UpdateScissorTest();
