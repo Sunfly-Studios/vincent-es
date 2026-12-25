@@ -186,16 +186,19 @@ namespace {
 	template <class T> void FillRect(T * base, const Rect & bufferRect, const Rect & fillRect,
 		const T& value, const T& mask) {
 		Rect rect = Rect::Intersect(fillRect, bufferRect);
+		if (rect.width <= 0 || rect.height <= 0) {
+			return;
+		}
 
-		base += fillRect.x + fillRect.y * bufferRect.width;
-		size_t gap = bufferRect.width - fillRect.width;
+		base += rect.x + rect.y * bufferRect.width;
+		size_t gap = bufferRect.width - rect.width;
 
-		size_t rows = fillRect.height;
+		size_t rows = rect.height;
 		T inverseMask = ~mask;
 		T maskedValue = value & mask;
 
 		while (rows--) {
-			for (size_t columns = fillRect.width; columns > 0; columns--) {
+			for (size_t columns = rect.width; columns > 0; columns--) {
 				*base = (*base & inverseMask) | maskedValue;
 				++base;
 			}
@@ -207,14 +210,17 @@ namespace {
 	template <class T> void FillRect(T * base, const Rect & bufferRect, const Rect & fillRect,
 		const T& value) {
 		Rect rect = Rect::Intersect(fillRect, bufferRect);
+		if (rect.width <= 0 || rect.height <= 0) {
+			return;
+		}
 
-		base += fillRect.x + fillRect.y * bufferRect.width;
-		size_t gap = bufferRect.width - fillRect.width;
+		base += rect.x + rect.y * bufferRect.width;
+		size_t gap = bufferRect.width - rect.width;
 
-		size_t rows = fillRect.height;
+		size_t rows = rect.height;
 
 		while (rows--) {
-			for (size_t columns = fillRect.width; columns > 0; columns--) {
+			for (size_t columns = rect.width; columns > 0; columns--) {
 				*base = value;
 				++base;
 			}
