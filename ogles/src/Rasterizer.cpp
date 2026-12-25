@@ -623,6 +623,9 @@ Color Rasterizer :: GetRawTexColor(const RasterizerState::TextureState * state, 
 	I32 texOffset = texX + (texY << texture->GetLogWidth());
 
 	void * data = texture->GetData();
+	if (!data) {
+		return Color(0xff, 0xff, 0xff, 0xff);
+	}
 
 	switch (state->InternalFormat) {
 		default:
