@@ -62,6 +62,8 @@ const U8 Texture :: s_BytesPerPixel[] = {
 void Texture :: Init()	
 {
 	m_Data = 0;
+	m_LogWidth = 0;
+	m_LogHeight = 0;
 	m_InternalFormat = ColorFormatInvalid;
 }
 
@@ -148,11 +150,15 @@ MultiTexture :: ~MultiTexture() {
 // --------------------------------------------------------------------------
 bool MultiTexture :: IsComplete() const {
 
+	if (m_TextureLevels[0].GetData() == 0 || m_TextureLevels[0].GetInternalFormat() == ColorFormatInvalid) {
+		return false;
+	}
+
 	U32 width = m_TextureLevels[0].GetWidth();
 	U32 height = m_TextureLevels[0].GetHeight();
 	ColorFormat format = m_TextureLevels[0].GetInternalFormat();
 
-	for (int index = 1; index < MAX_LEVELS; ++index) {
+	for (int index = 1; index <= MAX_LEVELS; ++index) {
 		if (width == 1 && height == 1) {
 			return true;
 		}
@@ -165,14 +171,15 @@ bool MultiTexture :: IsComplete() const {
 			height = height / 2;
 		}
 
-		if (m_TextureLevels[index].GetWidth() != width ||
+		if (m_TextureLevels[index].GetData() == 0 ||
+			m_TextureLevels[index].GetWidth() != width ||
 			m_TextureLevels[index].GetHeight() != height ||
 			m_TextureLevels[index].GetInternalFormat() != format) {
 			return false;
 		}
 	}
 
-	return true;
+	return (width == 1 && height == 1);
 }
 
 
